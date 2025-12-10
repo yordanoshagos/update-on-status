@@ -9,7 +9,7 @@ import { ComparativeFileUploadDropzone } from "../../subject/components-comparat
 import { RxCross2 } from "react-icons/rx";
 import type { AnalysisData, Proposal } from "./types";
 import { formatTimeline } from "@/lib/analyze";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, usePathname } from "next/navigation";
 import Link from "next/link";
 
 
@@ -32,16 +32,18 @@ function AnalysisPathwayButton({
   icon: Icon, 
   label, 
   tab, 
-  isActive 
+  isActive,
+  pathname 
 }: { 
   icon: React.ElementType; 
   label: string; 
   tab: string;
   isActive: boolean;
+  pathname: string;
 }) {
   return (
     <Link
-      href={`?tab=${tab}`}
+      href={`${pathname}?tab=${tab}`}
       className={`
         flex flex-col items-center justify-center gap-2 p-4 rounded-xl 
         transition-all duration-200 border-2
@@ -111,6 +113,7 @@ export default function Sidepanel({ collapsed, setCollapsed, analysisData, loadi
   const [showRfpDropzone, setShowRfpDropzone] = useState(false);
   const [showDropzone, setShowDropzone] = useState(false);
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const activeTab = searchParams.get("tab") || "summary";
 
   const uploadedRfp = useMemo(
@@ -132,7 +135,7 @@ export default function Sidepanel({ collapsed, setCollapsed, analysisData, loadi
 
   const usingSampleFallback = !analysisData && !loading && uploadedProposalFiles.length === 0;
   const usingUploadedFiles = !analysisData && uploadedProposalFiles.length > 0;
-  const anlysisTitle = analysisData?.rfp_title || uploadedRfp?.title;
+  const analysisTitle = analysisData?.rfp_title || uploadedRfp?.title;
 
   let displayProposals: Partial<Proposal>[] = [];
 
@@ -229,12 +232,14 @@ export default function Sidepanel({ collapsed, setCollapsed, analysisData, loadi
                     label="Summary" 
                     tab="summary"
                     isActive={activeTab === "summary"}
+                    pathname={pathname}
                   />
                   <AnalysisPathwayButton 
                     icon={LayoutGrid} 
                     label="Evaluation Matrix" 
                     tab="matrix"
                     isActive={activeTab === "matrix"}
+                    pathname={pathname}
                   />
                   <div className="col-span-2">
                     <AnalysisPathwayButton 
@@ -242,6 +247,7 @@ export default function Sidepanel({ collapsed, setCollapsed, analysisData, loadi
                       label="Detailed Analysis" 
                       tab="details"
                       isActive={activeTab === "details"}
+                      pathname={pathname}
                     />
                   </div>
                 </div>
@@ -272,7 +278,7 @@ export default function Sidepanel({ collapsed, setCollapsed, analysisData, loadi
                           <FileText className="h-4 w-4 flex-shrink-0 text-ocean" />
                           <div className="min-w-0">
                             <div className="text-sm font-medium truncate text-gray-800">
-                              {anlysisTitle || "RFP Document"}
+                              {analysisTitle || "RFP Document"}
                             </div>
                           </div>
                         </div>
@@ -364,7 +370,7 @@ export default function Sidepanel({ collapsed, setCollapsed, analysisData, loadi
                 </div>
               </div>
 
-              {/* RFP Summary Card (Optional - keeping for context) */}
+              {/* RFP Details Card - Shows budget, timeline and key requirements when RFP summary is available */}
               {rfpSummary && (
                 <div className="mb-6">
                   <h3 className="text-sm font-semibold text-gray-700 mb-3">RFP Details</h3>
