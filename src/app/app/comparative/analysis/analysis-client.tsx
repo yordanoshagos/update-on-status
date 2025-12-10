@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { Markdown } from "@/features/chat/components/markdown";
 import { stripVerificationLog } from "@/lib/utils/strip-verification-log";
 import { RxCrossCircled } from "react-icons/rx";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { MdCheck } from "react-icons/md";
 import { FaRegCircleCheck } from "react-icons/fa6";
 import { RxCross2 } from "react-icons/rx";
@@ -243,6 +243,8 @@ interface AnalysisClientProps {
 export default function AnalysisClient({ analysisData, loading }: AnalysisClientProps) {
   const { files } = useSubject();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const activeTab = (searchParams.get("tab") || "summary") as "summary" | "matrix" | "details";
 
   const rfp = useMemo(() => files.find((file) => file.group === "rfp" && file.status === "success") ?? null, [files]);
 
@@ -443,8 +445,6 @@ export default function AnalysisClient({ analysisData, loading }: AnalysisClient
   const handleSuggestionClickAccessible = (suggestion: string) => {
     void handleSuggestionClick(suggestion);
   };
-
-  const [activeTab, setActiveTab] = useState<"summary" | "matrix" | "details">("summary");
 
   if (loading) {
     return (
@@ -823,7 +823,7 @@ export default function AnalysisClient({ analysisData, loading }: AnalysisClient
           <div className="ml-4">
             <div className="inline-flex rounded-lg bg-white ring-1 ring-border overflow-hidden">
               <button
-                onClick={() => setActiveTab("summary")}
+                onClick={() => router.push("?tab=summary")}
                 className={cn(
                   "px-5 py-2 text-sm font-medium focus:outline-none",
                   activeTab === "summary" ? "bg-ocean text-white" : "text-gray-600 hover:bg-slate-50"
@@ -832,7 +832,7 @@ export default function AnalysisClient({ analysisData, loading }: AnalysisClient
                 Summary
               </button>
               <button
-                onClick={() => setActiveTab("matrix")}
+                onClick={() => router.push("?tab=matrix")}
                 className={cn(
                   "px-5 py-2 text-sm font-medium focus:outline-none border-l border-gray-100",
                   activeTab === "matrix" ? "bg-ocean text-white" : "text-gray-600 hover:bg-slate-50"
@@ -841,7 +841,7 @@ export default function AnalysisClient({ analysisData, loading }: AnalysisClient
                 Evaluation Matrix
               </button>
               <button
-                onClick={() => setActiveTab("details")}
+                onClick={() => router.push("?tab=details")}
                 className={cn(
                   "px-5 py-2 text-sm font-medium focus:outline-none border-l border-gray-100",
                   activeTab === "details" ? "bg-ocean text-white" : "text-gray-600 hover:bg-slate-50"
